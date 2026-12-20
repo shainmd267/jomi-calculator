@@ -1,0 +1,16 @@
+{
+  "name": "জমির পরিমাপ ক্যালকুলেটর",
+  "short_name": "Jomi Calc",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f4f7f2",
+  "theme_color": "#1e6f5c",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "https://cdn-icons-png.flaticon.com/512/2344/2344132.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
