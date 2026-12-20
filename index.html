@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>জমির পরিমাপ ও কাঠা-বিঘা ক্যালকুলেটর | Jomi Mapar Calculator</title>
+<meta name="description" content="অনলাইনে সহজেই জমির পরিমাপ করুন। শতাংশ থেকে কাঠা, বিঘা, একর, বর্গফুট ও জমির দৈর্ঘ্য-প্রস্থ থেকে ক্ষেত্রফল বের করার ফ্রি বাংলা ক্যালকুলেটর।">
+<meta name="keywords" content="জমির পরিমাপ, জমি মাপার ক্যালকুলেটর, শতাংশ থেকে কাঠা, বিঘা কাঠা হিসাব, jomi mapar calculator, land measurement bangladesh">
+<meta name="author" content="shainmd267">
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;background:#f4f7f2;color:#2c3e50;font-family:system-ui,"Noto Sans Bengali",sans-serif;padding:16px;display:flex;justify-content:center}
+  main{width:min(96vw,480px)}
+  header{text-align:center;margin-bottom:16px}
+  h1{font-size:24px;margin:0 0 6px;color:#1e6f5c}
+  header p{margin:0;font-size:13px;color:#555}
+  .card{background:#fff;border-radius:12px;padding:16px;box-shadow:0 4px 12px rgba(0,0,0,0.06);margin-bottom:16px}
+  .card h2{font-size:17px;margin:0 0 12px;color:#1e6f5c;border-bottom:1px solid #e6ece9;padding-bottom:6px}
+  label{display:block;font-size:13px;font-weight:600;margin-bottom:4px;color:#333}
+  input,select{width:100%;padding:10px 12px;border:1px solid #ccd6d1;border-radius:8px;font-size:15px;margin-bottom:12px;outline:none}
+  input:focus,select:focus{border-color:#1e6f5c}
+  .row{display:flex;gap:10px}
+  .row > div{flex:1}
+  button{width:100%;padding:12px;background:#1e6f5c;color:#fff;border:0;border-radius:8px;font-size:15px;font-weight:700;cursor:pointer}
+  button:active{background:#165445}
+  .result-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+  .res-box{background:#eef5f2;padding:10px;border-radius:8px;text-align:center}
+  .res-box small{display:block;font-size:12px;color:#555;margin-bottom:2px}
+  .res-box b{font-size:16px;color:#1e6f5c}
+  .info{font-size:12px;color:#666;line-height:1.6;margin-top:8px}
+  .ad-box{text-align:center;margin:16px 0}
+</style>
+<!-- Google Analytics -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-G11DQYHWLE"></script>
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+gtag('config', 'G-G11DQYHWLE');
+</script>
+</head>
+<body>
+<main>
+  <header>
+    <h1>জমির পরিমাপ ক্যালকুলেটর</h1>
+    <p>শতাংশ, কাঠা, বিঘা, একর ও বর্গফুটের নির্ভুল বাংলা হিসাব</p>
+  </header>
+
+  <!-- একক রূপান্তর -->
+  <section class="card">
+    <h2>১. একক রূপান্তর (Converter)</h2>
+    <div class="row">
+      <div>
+        <label for="val">পরিমাণ লিখুন</label>
+        <input type="number" id="val" placeholder="যেমন: 5" step="any" oninput="convert()">
+      </div>
+      <div>
+        <label for="unit">একক নির্বাচন করুন</label>
+        <select id="unit" onchange="convert()">
+          <option value="shotangsho">শতাংশ / ডিসিমেল</option>
+          <option value="katha">কাঠা</option>
+          <option value="bigha">বিঘা</option>
+          <option value="acre">একর</option>
+          <option value="sqft">বর্গফুট</option>
+          <option value="sqm">বর্গমিটার</option>
+        </select>
+      </div>
+    </div>
+    <div class="result-grid">
+      <div class="res-box"><small>শতাংশ</small><b id="r-shot">0</b></div>
+      <div class="res-box"><small>কাঠা</small><b id="r-katha">0</b></div>
+      <div class="res-box"><small>বিঘা</small><b id="r-bigha">0</b></div>
+      <div class="res-box"><small>একর</small><b id="r-acre">0</b></div>
+      <div class="res-box"><small>বর্গফুট</small><b id="r-sqft">0</b></div>
+      <div class="res-box"><small>বর্গমিটার</small><b id="r-sqm">0</b></div>
+    </div>
+  </section>
+
+  <!-- দৈর্ঘ্য প্রস্থ দিয়ে হিসাব -->
+  <section class="card">
+    <h2>২. দৈর্ঘ্য ও প্রস্থ দিয়ে জমির মাপ</h2>
+    <div class="row">
+      <div>
+        <label for="len">দৈর্ঘ্য (ফুট)</label>
+        <input type="number" id="len" placeholder="যেমন: 60" step="any">
+      </div>
+      <div>
+        <label for="wid">প্রস্থ (ফুট)</label>
+        <input type="number" id="wid" placeholder="যেমন: 30" step="any">
+      </div>
+    </div>
+    <button onclick="calcArea()">হিসাব করুন</button>
+    <div class="result-grid" id="area-res" style="display:none">
+      <div class="res-box"><small>মোট বর্গফুট</small><b id="a-sqft">0</b></div>
+      <div class="res-box"><small>শতাংশ</small><b id="a-shot">0</b></div>
+      <div class="res-box"><small>কাঠা</small><b id="a-katha">0</b></div>
+      <div class="res-box"><small>বিঘা</small><b id="a-bigha">0</b></div>
+    </div>
+  </section>
+
+  <!-- Adsterra Banner -->
+  <div class="ad-box">
+    <script>
+      atOptions = {
+        'key' : 'e396fc01c153c95c06d02c2f38dbd05c',
+        'format' : 'iframe',
+        'height' : 50,
+        'width' : 320,
+        'params' : {}
+      };
+    </script>
+    <script data-cfasync="false" src="https://bauval.org/22/e396fc01c153c95c06d02c2f38dbd05c"></script>
+  </div>
+
+  <!-- প্রয়োজনীয় সূত্র -->
+  <section class="card">
+    <h2>জমি মাপার মৌলিক সূত্র (বাংলাদেশ)</h2>
+    <div class="info">
+      • ১ শতাংশ = ৪৩৫.৬ বর্গফুট<br>
+      • ১ কাঠা = ৭২০ বর্গফুট (প্রায় ১.৬৫ শতাংশ)<br>
+      • ১ বিঘা = ২০ কাঠা = ৩৩ শতাংশ = ১৪,৪০০ বর্গফুট<br>
+      • ১ একর = ১০০ শতাংশ = ৪৩,৫৬০ বর্গফুট
+    </div>
+  </section>
+</main>
+
+<script>
+const toSqft = {
+  shotangsho: 435.6,
+  katha: 720,
+  bigha: 14400,
+  acre: 43560,
+  sqft: 1,
+  sqm: 10.7639
+};
+
+function fmt(n) {
+  return Number(n).toLocaleString('en-US', {maximumFractionDigits: 3});
+}
+
+function convert() {
+  const v = parseFloat(document.getElementById('val').value) || 0;
+  const u = document.getElementById('unit').value;
+  const sqft = v * toSqft[u];
+  document.getElementById('r-shot').textContent = fmt(sqft / 435.6);
+  document.getElementById('r-katha').textContent = fmt(sqft / 720);
+  document.getElementById('r-bigha').textContent = fmt(sqft / 14400);
+  document.getElementById('r-acre').textContent = fmt(sqft / 43560);
+  document.getElementById('r-sqft').textContent = fmt(sqft);
+  document.getElementById('r-sqm').textContent = fmt(sqft / 10.7639);
+}
+
+function calcArea() {
+  const l = parseFloat(document.getElementById('len').value) || 0;
+  const w = parseFloat(document.getElementById('wid').value) || 0;
+  const sqft = l * w;
+  document.getElementById('a-sqft').textContent = fmt(sqft);
+  document.getElementById('a-shot').textContent = fmt(sqft / 435.6);
+  document.getElementById('a-katha').textContent = fmt(sqft / 720);
+  document.getElementById('a-bigha').textContent = fmt(sqft / 14400);
+  document.getElementById('area-res').style.display = 'grid';
+}
+</script>
+</body>
+</html>
