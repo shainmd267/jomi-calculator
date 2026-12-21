@@ -164,10 +164,10 @@
   <div style="display:flex; gap:6px; align-items:center;">
     <button class="mode-btn" onclick="toggleTheme()" id="themeBtn">ডার্ক মোড</button>
     <select id="langSelect" onchange="changeLanguage(this.value)" style="width:auto; padding:4px 8px; border-radius:6px; border:1px solid var(--input-border); font-size:12px; margin-bottom:0; background:var(--card); color:var(--text);">
-      <option value="bn">বাংলা</option>
-      <option value="en">English</option>
-      <option value="hi">हिन्दी</option>
-      <option value="ar">العربية</option>
+    <option value="ar">العربية</option>
+    <option value="bn">বাংলা</option>
+    <option value="en">English</option>
+    <option value="hi">हिन्दी</option>
     </select>
   </div>
 </div>
@@ -197,12 +197,12 @@
         </div>
       </div>
       <div class="result-grid">
-        <div class="res-box"><small>শতাংশ</small><b id="r-shot">0</b></div>
-        <div class="res-box"><small>কাঠা</small><b id="r-katha">0</b></div>
-        <div class="res-box"><small>বিঘা</small><b id="r-bigha">0</b></div>
-        <div class="res-box"><small>একর</small><b id="r-acre">0</b></div>
-        <div class="res-box"><small>বর্গফুট</small><b id="r-sqft">0</b></div>
-        <div class="res-box"><small>বর্গমিটার</small><b id="r-sqm">0</b></div>
+        <div class="res-box"><small data-i18n="decimal">শতাংশ</small><b id="r-shot">0</b></div>
+<div class="res-box"><small data-i18n="katha">কাঠা</small><b id="r-katha">0</b></div>
+<div class="res-box"><small data-i18n="bigha">বিঘা</small><b id="r-bigha">0</b></div>
+<div class="res-box"><small data-i18n="acre">একর</small><b id="r-acre">0</b></div>
+<div class="res-box"><small data-i18n="sqft">বর্গফুট</small><b id="r-sqft">0</b></div>
+     <div class="res-box"><small>বর্গমিটার</small><b id="r-sqm">0</b></div>
       </div>
       <div class="action-row">
         <button class="btn-outline" onclick="copyText()">ফলাফল কপি</button>
