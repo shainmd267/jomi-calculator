@@ -144,6 +144,7 @@
       border-radius: 20px;
       font-size: 13px;
       display: none;
+      z-index: 999;
     }
   </style>
   <!-- Google Analytics -->
@@ -181,7 +182,7 @@
       <div class="row">
         <div>
           <label for="val" data-i18n="amount">পরিমাণ লিখুন</label>
-          <input type="number" id="val" placeholder="যেমন: 5" step="any" oninput="convert()">
+          <input type="number" id="val" data-i18n-placeholder="phAmount" placeholder="যেমন: 5" step="any" oninput="convert()">
         </div>
         <div>
           <label for="unit" data-i18n="selectUnit">একক নির্বাচন করুন</label>
@@ -215,11 +216,11 @@
       <div class="row">
         <div>
           <label for="len" data-i18n="length">দৈর্ঘ্য (ফুট)</label>
-          <input type="number" id="len" placeholder="যেমন: 60" step="any">
+          <input type="number" id="len" data-i18n-placeholder="phLen" placeholder="যেমন: 60" step="any">
         </div>
         <div>
           <label for="wid" data-i18n="width">প্রস্থ (ফুট)</label>
-          <input type="number" id="wid" placeholder="যেমন: 30" step="any">
+          <input type="number" id="wid" data-i18n-placeholder="phWid" placeholder="যেমন: 30" step="any">
         </div>
       </div>
       <button onclick="calcArea()" data-i18n="calculate">হিসাব করুন ও সেভ রাখুন</button>
@@ -271,8 +272,163 @@
   <div class="toast" id="toast">কপি হয়েছে!</div>
 
   <script>
+    const translations = {
+      bn: {
+        topLabel: "বাংলা ক্যালকুলেটর",
+        darkMode: "ডার্ক মোড",
+        lightMode: "লাইট মোড",
+        title: "জমির পরিমাপ ক্যালকুলেটর",
+        subtitle: "শতাংশ, কাঠা, বিঘা, একর ও বর্গফুটের নির্ভুল বাংলা হিসাব",
+        apkBtn: "📥 Android APK ডাউনলোড করুন",
+        sec1: "১. একক রূপান্তর (Converter)",
+        amount: "পরিমাণ লিখুন",
+        phAmount: "যেমন: 5",
+        selectUnit: "একক নির্বাচন করুন",
+        optShot: "শতাংশ / ডিসিমেল",
+        decimal: "শতাংশ",
+        katha: "কাঠা",
+        bigha: "বিঘা",
+        acre: "একর",
+        sqft: "বর্গফুট",
+        sqm: "বর্গমিটার",
+        totalSqft: "মোট বর্গফুট",
+        copyBtn: "ফলাফল কপি",
+        shareBtn: "শেয়ার করুন",
+        sec2: "২. দৈর্ঘ্য ও প্রস্থ দিয়ে জমির মাপ",
+        length: "দৈর্ঘ্য (ফুট)",
+        phLen: "যেমন: 60",
+        width: "প্রস্থ (ফুট)",
+        phWid: "যেমন: 30",
+        calculate: "হিসাব করুন ও সেভ রাখুন",
+        history: "৩. হিসাবের ইতিহাস (History)",
+        clearBtn: "মুছুন",
+        noHistory: "কোনো সংরক্ষিত হিসাব নেই।",
+        sec4: "জমি মাপার মৌলিক সূত্র (বাংলাদেশ)",
+        formulaText: "• ১ শতাংশ = ৪৩৫.৬ বর্গফুট<br>• ১ কাঠা = ৭২০ বর্গফুট (প্রায় ১.৬৫ শতাংশ)<br>• ১ বিঘা = ২০ কাঠা = ৩৩ শতাংশ = ১৪,৪০০ বর্গফুট<br>• ১ একর = ১০০ শতাংশ = ৪৩,৫৬০ বর্গফুট",
+        toastInvalid: "সঠিক দৈর্ঘ্য ও প্রস্থ লিখুন",
+        toastCopy: "ফলাফল কপি হয়েছে!",
+        toastCopyFail: "কপি করা সম্ভব হয়নি",
+        toastClear: "ইতিহাস মুছে ফেলা হয়েছে"
+      },
+      en: {
+        topLabel: "Land Calculator",
+        darkMode: "Dark Mode",
+        lightMode: "Light Mode",
+        title: "Jomi Calculator",
+        subtitle: "Accurate conversion of Decimal, Katha, Bigha, Acre & Sq. Ft",
+        apkBtn: "📥 Download Android APK",
+        sec1: "1. Unit Converter",
+        amount: "Enter Amount",
+        phAmount: "e.g. 5",
+        selectUnit: "Select Unit",
+        optShot: "Decimal / Shotangsho",
+        decimal: "Decimal",
+        katha: "Katha",
+        bigha: "Bigha",
+        acre: "Acre",
+        sqft: "Sq. Ft",
+        sqm: "Sq. Meter",
+        totalSqft: "Total Sq. Ft",
+        copyBtn: "Copy Result",
+        shareBtn: "Share",
+        sec2: "2. Measure by Length & Width",
+        length: "Length (ft)",
+        phLen: "e.g. 60",
+        width: "Width (ft)",
+        phWid: "e.g. 30",
+        calculate: "Calculate & Save",
+        history: "3. Calculation History",
+        clearBtn: "Clear",
+        noHistory: "No saved calculations yet.",
+        sec4: "Basic Land Measurement Formulas",
+        formulaText: "• 1 Decimal = 435.6 Sq. Ft<br>• 1 Katha = 720 Sq. Ft (~1.65 Decimal)<br>• 1 Bigha = 20 Katha = 33 Decimal = 14,400 Sq. Ft<br>• 1 Acre = 100 Decimal = 43,560 Sq. Ft",
+        toastInvalid: "Enter valid length and width",
+        toastCopy: "Result copied!",
+        toastCopyFail: "Failed to copy",
+        toastClear: "History cleared"
+      },
+      hi: {
+        topLabel: "भूमि कैलकुलेटर",
+        darkMode: "डार्क मोड",
+        lightMode: "लाइट मोड",
+        title: "भूमि कैलकुलेटर",
+        subtitle: "डिसमिल, कट्ठा, बीघा, एकड़ और वर्ग फ़ुट का सटीक हिसाब",
+        apkBtn: "📥 Android APK डाउनलोड करें",
+        sec1: "1. इकाई परिवर्तक (Converter)",
+        amount: "मात्रा लिखें",
+        phAmount: "जैसे: 5",
+        selectUnit: "इकाई चुनें",
+        optShot: "डिसमिल / शतांश",
+        decimal: "डिसमिल",
+        katha: "कट्ठा",
+        bigha: "बीघा",
+        acre: "एकड़",
+        sqft: "वर्ग फ़ुट",
+        sqm: "वर्ग मीटर",
+        totalSqft: "कुल वर्ग फ़ुट",
+        copyBtn: "परिणाम कॉपी करें",
+        shareBtn: "शेयर करें",
+        sec2: "2. लंबाई और चौड़ाई से माप",
+        length: "लंबाई (फ़ुट)",
+        phLen: "जैसे: 60",
+        width: "चौड़ाई (फ़ुट)",
+        phWid: "जैसे: 30",
+        calculate: "गणना करें और सेव करें",
+        history: "3. गणना इतिहास",
+        clearBtn: "हटाएं",
+        noHistory: "कोई सहेजी गई गणना नहीं है।",
+        sec4: "भूमि मापने के मूल सूत्र",
+        formulaText: "• 1 डिसमिल = 435.6 वर्ग फ़ुट<br>• 1 कट्ठा = 720 वर्ग फ़ुट (~1.65 डिसमिल)<br>• 1 बीघा = 20 कट्ठा = 33 डिसमिल = 14,400 वर्ग फ़ुट<br>• 1 एकड़ = 100 डिसमिल = 43,560 वर्ग फ़ुट",
+        toastInvalid: "सही लंबाई और चौड़ाई लिखें",
+        toastCopy: "परिणाम कॉपी हो गया!",
+        toastCopyFail: "कॉपी नहीं हो सका",
+        toastClear: "इतिहास हटाया गया"
+      },
+      ar: {
+        topLabel: "حاسبة الأراضي",
+        darkMode: "الوضع الداكن",
+        lightMode: "الوضع الفاتح",
+        title: "حاسبة الأراضي",
+        subtitle: "تحويل دقيق بين الديسيمال والكاتا والبيغا والفدان والقدم المربع",
+        apkBtn: "📥 تحميل تطبيق Android APK",
+        sec1: "1. محول الوحدات",
+        amount: "أدخل الكمية",
+        phAmount: "مثال: 5",
+        selectUnit: "اختر الوحدة",
+        optShot: "ديسيمال / شوتانغشو",
+        decimal: "ديسيمال",
+        katha: "كاتا",
+        bigha: "بيغا",
+        acre: "فدان",
+        sqft: "قدم مربع",
+        sqm: "متر مربع",
+        totalSqft: "إجمالي القدم المربع",
+        copyBtn: "نسخ النتيجة",
+        shareBtn: "مشاركة",
+        sec2: "2. القياس بالطول والعرض",
+        length: "الطول (قدم)",
+        phLen: "مثال: 60",
+        width: "العرض (قدم)",
+        phWid: "مثال: 30",
+        calculate: "احسب واحفظ",
+        history: "3. سجل الحسابات",
+        clearBtn: "مسح",
+        noHistory: "لا توجد حسابات محفوظة.",
+        sec4: "القواعد الأساسية لقياس الأراضي",
+        formulaText: "• 1 ديسيمال = 435.6 قدم مربع<br>• 1 كاتا = 720 قدم مربع (~1.65 ديسيمال)<br>• 1 بيغا = 20 كاتا = 33 ديسيمال = 14,400 قدم مربع<br>• 1 فدان = 100 ديسيمال = 43,560 قدم مربع",
+        toastInvalid: "أدخل طولاً وعرضاً صحيحين",
+        toastCopy: "تم نسخ النتيجة!",
+        toastCopyFail: "فشل النسخ",
+        toastClear: "تم مسح السجل"
+      }
+    };
+
     const toSqft = { shotangsho: 435.6, katha: 720, bigha: 14400, acre: 43560, sqft: 1, sqm: 10.7639 };
     function fmt(n) { return Number(n).toLocaleString('en-US', {maximumFractionDigits: 3}); }
+
+    function getCurrentLang() {
+      return localStorage.getItem('jomi_lang') || 'bn';
+    }
 
     function convert() {
       const v = parseFloat(document.getElementById('val').value) || 0;
@@ -287,10 +443,11 @@
     }
 
     function calcArea() {
+      const t = translations[getCurrentLang()] || translations.bn;
       const l = parseFloat(document.getElementById('len').value) || 0;
       const w = parseFloat(document.getElementById('wid').value) || 0;
       if (l <= 0 || w <= 0) {
-        showToast('সঠিক দৈর্ঘ্য ও প্রস্থ লিখুন');
+        showToast(t.toastInvalid);
         return;
       }
       const sqft = l * w;
@@ -301,208 +458,40 @@
       document.getElementById('a-katha').textContent = katha;
       document.getElementById('a-bigha').textContent = fmt(sqft / 14400);
       document.getElementById('area-res').style.display = 'grid';
-      saveHistory(`${l}×${w} ফুট = ${shot} শতাংশ (${katha} কাঠা)`);
+      saveHistory(`${l}×${w} ft = ${shot} ${t.decimal} (${katha} ${t.katha})`);
     }
 
     function getSummaryText() {
-      return `জমির হিসাব:\nশতাংশ: ${document.getElementById('r-shot').textContent}\nকাঠা: ${document.getElementById('r-katha').textContent}\nবিঘা: ${document.getElementById('r-bigha').textContent}\nএকর: ${document.getElementById('r-acre').textContent}\nবর্গফুট: ${document.getElementById('r-sqft').textContent}`;
+      const t = translations[getCurrentLang()] || translations.bn;
+      return `${t.title}:\n${t.decimal}: ${document.getElementById('r-shot').textContent}\n${t.katha}: ${document.getElementById('r-katha').textContent}\n${t.bigha}: ${document.getElementById('r-bigha').textContent}\n${t.acre}: ${document.getElementById('r-acre').textContent}\n${t.sqft}: ${document.getElementById('r-sqft').textContent}\n${t.sqm}: ${document.getElementById('r-sqm').textContent}`;
     }
 
     function showToast(msg) {
-      const t = document.getElementById('toast');
-      t.textContent = msg;
-      t.style.display = 'block';
-      setTimeout(() => t.style.display = 'none', 1800);
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.style.display = 'block';
+      setTimeout(() => toast.style.display = 'none', 1800);
     }
 
     function copyText() {
+      const t = translations[getCurrentLang()] || translations.bn;
       const text = getSummaryText();
       if (navigator.clipboard) {
-        navigator.clipboard.writeText(text).then(() => showToast('ফলাফল কপি হয়েছে!'));
+        navigator.clipboard.writeText(text).then(() => showToast(t.toastCopy));
       } else {
-        showToast('কপি করা সম্ভব হয়নি');
+        showToast(t.toastCopyFail);
       }
     }
 
     function shareText() {
+      const t = translations[getCurrentLang()] || translations.bn;
       const text = getSummaryText();
       if (navigator.share) {
-        navigator.share({ title: 'জমির পরিমাপ হিসাব', text: text });
+        navigator.share({ title: t.title, text: text });
       } else {
         copyText();
       }
     }
 
     function saveHistory(entry) {
-      let list = JSON.parse(localStorage.getItem('jomi_history') || '[]');
-      list.unshift({ text: entry, time: new Date().toLocaleDateString('bn-BD') });
-      if (list.length > 10) list.pop();
-      localStorage.setItem('jomi_history', JSON.stringify(list));
-      renderHistory();
-    }
-
-    function renderHistory() {
-      const container = document.getElementById('historyList');
-      const list = JSON.parse(localStorage.getItem('jomi_history') || '[]');
-      const lang = localStorage.getItem('jomi_lang') || 'bn';
-      if (list.length === 0) {
-        container.textContent = (translations[lang] && translations[lang].noHistory) || 'কোনো সংরক্ষিত হিসাব নেই।';
-        return;
-      }
-      container.innerHTML = list.map(item =>
-        `<div class="history-item"><span>${item.text}</span><small style="color:var(--muted)">${item.time}</small></div>`
-      ).join('');
-    }
-
-    function clearHistory() {
-      localStorage.removeItem('jomi_history');
-      renderHistory();
-      showToast('ইতিহাস মুছে ফেলা হয়েছে');
-    }
-
-    function updateThemeBtnText() {
-      const isDark = document.body.classList.contains('dark');
-      const lang = localStorage.getItem('jomi_lang') || 'bn';
-      const t = translations[lang] || translations.bn;
-      document.getElementById('themeBtn').textContent = isDark ? t.lightMode : t.darkMode;
-    }
-
-    function toggleTheme() {
-      document.body.classList.toggle('dark');
-      const isDark = document.body.classList.contains('dark');
-      localStorage.setItem('jomi_theme', isDark ? 'dark' : 'light');
-      updateThemeBtnText();
-    }
-  </script>
-
-  <script>
-    if (
-      window.matchMedia('(display-mode: standalone)').matches ||
-      window.matchMedia('(display-mode: fullscreen)').matches ||
-      window.navigator.standalone === true ||
-      document.referrer.includes('android-app://')
-    ) {
-      document.querySelectorAll('a, button').forEach(function(el) {
-        if (el.textContent && el.textContent.includes('Android APK')) {
-          el.style.display = 'none';
-        }
-      });
-    }
-  </script>
-
-  <script>
-    if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js');
-      });
-    }
-  </script>
-
-  <script>
-    const translations = {
-      bn: {
-        topLabel: "বাংলা ক্যালকুলেটর",
-        darkMode: "ডার্ক মোড",
-        lightMode: "লাইট মোড",
-        title: "জমির পরিমাপ ক্যালকুলেটর",
-        subtitle: "শতাংশ, কাঠা, বিঘা, একর ও বর্গফুটের নির্ভুল বাংলা হিসাব",
-        apkBtn: "📥 Android APK ডাউনলোড করুন",
-        sec1: "১. একক রূপান্তর (Converter)",
-        amount: "পরিমাণ লিখুন",
-        selectUnit: "একক নির্বাচন করুন",
-        optShot: "শতাংশ / ডিসিমেল",
-        decimal: "শতাংশ",
-        katha: "কাঠা",
-        bigha: "বিঘা",
-        acre: "একর",
-        sqft: "বর্গফুট",
-        sqm: "বর্গমিটার",
-        totalSqft: "মোট বর্গফুট",
-        copyBtn: "ফলাফল কপি",
-        shareBtn: "শেয়ার করুন",
-        sec2: "২. দৈর্ঘ্য ও প্রস্থ দিয়ে জমির মাপ",
-        length: "দৈর্ঘ্য (ফুট)",
-        width: "প্রস্থ (ফুট)",
-        calculate: "হিসাব করুন ও সেভ রাখুন",
-        history: "৩. হিসাবের ইতিহাস (History)",
-        clearBtn: "মুছুন",
-        noHistory: "কোনো সংরক্ষিত হিসাব নেই।",
-        sec4: "জমি মাপার মৌলিক সূত্র (বাংলাদেশ)",
-        formulaText: "• ১ শতাংশ = ৪৩৫.৬ বর্গফুট<br>• ১ কাঠা = ৭২০ বর্গফুট (প্রায় ১.৬৫ শতাংশ)<br>• ১ বিঘা = ২০ কাঠা = ৩৩ শতাংশ = ১৪,৪০০ বর্গফুট<br>• ১ একর = ১০০ শতাংশ = ৪৩,৫৬০ বর্গফুট"
-      },
-      en: {
-        topLabel: "Land Calculator",
-        darkMode: "Dark Mode",
-        lightMode: "Light Mode",
-        title: "Jomi Calculator",
-        subtitle: "Accurate conversion of Decimal, Katha, Bigha, Acre & Sq. Ft",
-        apkBtn: "📥 Download Android APK",
-        sec1: "1. Unit Converter",
-        amount: "Enter Amount",
-        selectUnit: "Select Unit",
-        optShot: "Decimal / Shotangsho",
-        decimal: "Decimal",
-        katha: "Katha",
-        bigha: "Bigha",
-        acre: "Acre",
-        sqft: "Sq. Ft",
-        sqm: "Sq. Meter",
-        totalSqft: "Total Sq. Ft",
-        copyBtn: "Copy Result",
-        shareBtn: "Share",
-        sec2: "2. Measure by Length & Width",
-        length: "Length (ft)",
-        width: "Width (ft)",
-        calculate: "Calculate & Save",
-        history: "3. Calculation History",
-        clearBtn: "Clear",
-        noHistory: "No saved calculations yet.",
-        sec4: "Basic Land Measurement Formulas",
-        formulaText: "• 1 Decimal = 435.6 Sq. Ft<br>• 1 Katha = 720 Sq. Ft (~1.65 Decimal)<br>• 1 Bigha = 20 Katha = 33 Decimal = 14,400 Sq. Ft<br>• 1 Acre = 100 Decimal = 43,560 Sq. Ft"
-      },
-      hi: {
-        topLabel: "भूमि कैलकुलेटर",
-        darkMode: "डार्क मोड",
-        lightMode: "लाइट मोड",
-        title: "भूमि कैलकुलेटर",
-        subtitle: "डिसमिल, कट्ठा, बीघा, एकड़ और वर्ग फ़ुट का सटीक हिसाब",
-        apkBtn: "📥 Android APK डाउनलोड करें",
-        sec1: "1. इकाई परिवर्तक (Converter)",
-        amount: "मात्रा लिखें",
-        selectUnit: "इकाई चुनें",
-        optShot: "डिसमिल / शतांश",
-        decimal: "डिसमिल",
-        katha: "कट्ठा",
-        bigha: "बीघा",
-        acre: "एकड़",
-        sqft: "वर्ग फ़ुट",
-        sqm: "वर्ग मीटर",
-        totalSqft: "कुल वर्ग फ़ुट",
-        copyBtn: "परिणाम कॉपी करें",
-        shareBtn: "शेयर करें",
-        sec2: "2. लंबाई और चौड़ाई से माप",
-        length: "लंबाई (फ़ुट)",
-        width: "चौड़ाई (फ़ुट)",
-        calculate: "गणना करें और सेव करें",
-        history: "3. गणना इतिहास",
-        clearBtn: "हटाएं",
-        noHistory: "कोई सहेजी गई गणना नहीं है।",
-        sec4: "भूमि मापने के मूल सूत्र",
-        formulaText: "• 1 डिसमिल = 435.6 वर्ग फ़ुट<br>• 1 कट्ठा = 720 वर्ग फ़ुट (~1.65 डिसमिल)<br>• 1 बीघा = 20 कट्ठा = 33 डिसमिल = 14,400 वर्ग फ़ुट<br>• 1 एकड़ = 100 डिसमिल = 43,560 वर्ग फ़ुट"
-      },
-      ar: {
-        topLabel: "حاسبة الأراضي",
-        darkMode: "الوضع الداكن",
-        lightMode: "الوضع الفاتح",
-        title: "حاسبة الأراضي",
-        subtitle: "تحويل دقيق بين الديسيمال والكاتا والبيغا والفدان والقدم المربع",
-        apkBtn: "📥 تحميل تطبيق Android APK",
-        sec1: "1. محول الوحدات",
-        amount: "أدخل الكمية",
-        selectUnit: "اختر الوحدة",
-        optShot: "ديسيمال / شوتانغشو",
-        decimal: "ديسيمال",
-        katha: "كاتا",
-        bigha: "بيغا",
-        acre: "فدان",
-        
+      let list = JSON.parse(localStorage.getItem('
