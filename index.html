@@ -160,10 +160,17 @@
   <main>
     <header>
       <div class="top-bar">
-        <span style="font-size:12px;color:var(--muted);">অফলাইন সংস্করণ</span>
-        <button class="mode-btn" onclick="toggleTheme()" id="themeBtn">ডার্ক মোড</button>
-      </div>
-      <h1>জমির পরিমাপ ক্যালকুলেটর</h1>
+  <span style="font-size:12px;color:var(--muted);">বাংলা ক্যালকুলেটর</span>
+  <div style="display:flex; gap:6px; align-items:center;">
+    <button class="mode-btn" onclick="toggleTheme()" id="themeBtn">ডার্ক মোড</button>
+    <select id="langSelect" onchange="changeLanguage(this.value)" style="width:auto; padding:4px 8px; border-radius:6px; border:1px solid var(--input-border); font-size:12px; margin-bottom:0; background:var(--card); color:var(--text);">
+      <option value="bn">বাংলা</option>
+      <option value="en">English</option>
+      <option value="hi">हिन्दी</option>
+    </select>
+  </div>
+</div>
+<h1 data-i18n="title">জমির পরিমাপ ক্যালকুলেটর</h1>
       <p>শতাংশ, কাঠা, বিঘা, একর ও বর্গফুটের নির্ভুল বাংলা হিসাব</p>
       <a class="apk-btn" href="jomi-calculator.apk" download>📥 Android APK ডাউনলোড করুন</a>
     </header>
@@ -385,6 +392,65 @@
       navigator.serviceWorker.register('./sw.js');
     });
   }
+  </script>
+  <script>
+  const translations = {
+    bn: {
+      title: "জমির পরিমাপ ক্যালকুলেটর",
+      length: "দৈর্ঘ্য (ফুট)",
+      width: "প্রস্থ (ফুট)",
+      calculate: "হিসাব করুন",
+      history: "হিসাবের ইতিহাস",
+      decimal: "শতক",
+      katha: "কাঠা",
+      bigha: "বিঘা",
+      acre: "একর",
+      sqft: "বর্গফুট"
+    },
+    en: {
+      title: "Jomi Calculator",
+      length: "Length (ft)",
+      width: "Width (ft)",
+      calculate: "Calculate",
+      history: "Calculation History",
+      decimal: "Decimal",
+      katha: "Katha",
+      bigha: "Bigha",
+      acre: "Acre",
+      sqft: "Sq. Ft"
+    },
+    hi: {
+      title: "भूमि कैलकुलेटर",
+      length: "लंबाई (फ़ुट)",
+      width: "चौड़ाई (फ़ुट)",
+      calculate: "गणना करें",
+      history: "गणना इतिहास",
+      decimal: "डिसमिल",
+      katha: "कट्ठा",
+      bigha: "बीघा",
+      acre: "एकड़",
+      sqft: "वर्ग फ़ुट"
+    }
+  };
+
+  function changeLanguage(lang) {
+    document.querySelectorAll("[data-i18n]").forEach(el => {
+      const key = el.getAttribute("data-i18n");
+      if (translations[lang] && translations[lang][key]) {
+        el.innerText = translations[lang][key];
+      }
+    });
+    localStorage.setItem("jomi_lang", lang);
+  }
+
+  window.addEventListener("DOMContentLoaded", () => {
+    const savedLang = localStorage.getItem("jomi_lang") || "bn";
+    const select = document.getElementById("langSelect");
+    if (select) {
+      select.value = savedLang;
+    }
+    changeLanguage(savedLang);
+  });
   </script>
 </body>
 </html>
