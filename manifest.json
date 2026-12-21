@@ -1,16 +1,10 @@
-{
-  "name": "জমির পরিমাপ ক্যালকুলেটর",
-  "short_name": "Jomi Calc",
-  "start_url": "./index.html",
-  "display": "standalone",
-  "background_color": "#f4f7f2",
-  "theme_color": "#1e6f5c",
-  "orientation": "portrait",
-  "icons": [
-    {
-      "src": "https://cdn-icons-png.flaticon.com/512/2344/2344132.png",
-      "sizes": "512x512",
-      "type": "image/png"
-    }
-  ]
-}
+[{
+  "relation": ["delegate_permission/common.handle_all_urls"],
+  "target": {
+    "namespace": "android_app",
+    "package_name": "com.shaintech.jomicalculator",
+    "sha256_cert_fingerprints": [
+      "8E:28:ED:09:82:FE:9F:E6:10:A7:E1:5C:C5:58:31:34:9E:D0:09:48:1B:92:FA:4C:CA:09:9E:C6:5C:60:5E:76"
+    ]
+  }
+}]
