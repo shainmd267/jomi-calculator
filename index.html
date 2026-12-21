@@ -364,5 +364,19 @@
     }
     renderHistory();
   </script>
+  <script>
+  if (
+    window.matchMedia('(display-mode: standalone)').matches ||
+    window.matchMedia('(display-mode: fullscreen)').matches ||
+    window.navigator.standalone === true ||
+    document.referrer.includes('android-app://')
+  ) {
+    document.querySelectorAll('a, button').forEach(function(el) {
+      if (el.textContent && el.textContent.includes('Android APK')) {
+        el.style.display = 'none';
+      }
+    });
+  }
+  </script>
 </body>
 </html>
