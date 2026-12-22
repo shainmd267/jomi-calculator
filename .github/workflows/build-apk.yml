@@ -1,0 +1,768 @@
+name: Build Jomi Calculator APK & AAB
+
+on:
+  push:
+    branches: [ "main", "master" ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Generate Android Project Structure
+        run: |
+          mkdir -p app/src/main/java/com/shainmd267/jomicalculator
+          mkdir -p app/src/main/res/layout
+          mkdir -p app/src/main/res/values
+          mkdir -p app/src/main/res/values-bn
+          mkdir -p app/src/main/res/drawable
+
+          cat << 'EOF' > settings.gradle
+          pluginManagement {
+              repositories {
+                  google()
+                  mavenCentral()
+                  gradlePluginPortal()
+              }
+          }
+          dependencyResolutionManagement {
+              repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+              repositories {
+                  google()
+                  mavenCentral()
+              }
+          }
+          rootProject.name = "JomiCalculator"
+          include ':app'
+          EOF
+
+          cat << 'EOF' > build.gradle
+          plugins {
+              id 'com.android.application' version '8.2.2' apply false
+          }
+          EOF
+
+          cat << 'EOF' > gradle.properties
+          org.gradle.jvmargs=-Xmx2048m -Dfile.encoding=UTF-8
+          android.useAndroidX=true
+          android.nonTransitiveRClass=true
+          EOF
+
+          cat << 'EOF' > app/build.gradle
+          plugins {
+              id 'com.android.application'
+          }
+
+          android {
+              namespace 'com.shainmd267.jomicalculator'
+              compileSdk 34
+
+              defaultConfig {
+                  applicationId "com.shainmd267.jomicalculator"
+                  minSdk 21
+                  targetSdk 34
+                  versionCode 1
+                  versionName "1.0"
+              }
+
+              signingConfigs {
+                  release {
+                      storeFile file("${rootDir}/release.keystore")
+                      storePassword System.getenv("KEYSTORE_PASSWORD") ?: "android"
+                      keyAlias System.getenv("KEY_ALIAS") ?: "key0"
+                      keyPassword System.getenv("KEY_PASSWORD") ?: "android"
+                  }
+              }
+
+              buildTypes {
+                  release {
+                      minifyEnabled false
+                      signingConfig file("${rootDir}/release.keystore").exists() ? signingConfigs.release : signingConfigs.debug
+                  }
+              }
+
+              compileOptions {
+                  sourceCompatibility JavaVersion.VERSION_17
+                  targetCompatibility JavaVersion.VERSION_17
+              }
+          }
+
+          dependencies {
+              implementation 'androidx.appcompat:appcompat:1.6.1'
+              implementation 'com.google.android.material:material:1.11.0'
+              implementation 'androidx.constraintlayout:constraintlayout:2.1.4'
+              implementation 'com.google.android.gms:play-services-ads:23.0.0'
+          }
+          EOF
+
+          cat << 'EOF' > app/src/main/AndroidManifest.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+              <uses-permission android:name="android.permission.INTERNET" />
+              <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+
+              <application
+                  android:allowBackup="true"
+                  android:label="@string/app_name"
+                  android:supportsRtl="true"
+                  android:theme="@style/Theme.AppCompat.DayNight.NoActionBar">
+
+                  <meta-data
+                      android:name="com.google.android.gms.ads.APPLICATION_ID"
+                      android:value="ca-app-pub-2529708277358355~5614877928" />
+
+                  <activity
+                      android:name=".MainActivity"
+                      android:exported="true"
+                      android:windowSoftInputMode="adjustResize">
+                      <intent-filter>
+                          <action android:name="android.intent.action.MAIN" />
+                          <category android:name="android.intent.category.LAUNCHER" />
+                      </intent-filter>
+                  </activity>
+              </application>
+          </manifest>
+          EOF
+
+          cat << 'EOF' > app/src/main/res/values/strings.xml
+          <resources>
+              <string name="app_name">Jomi Calculator</string>
+          </resources>
+          EOF
+
+          cat << 'EOF' > app/src/main/res/values-bn/strings.xml
+          <resources>
+              <string name="app_name">জমি ক্যালকুলেটর</string>
+          </resources>
+          EOF
+
+          cat << 'EOF' > app/src/main/res/drawable/bg_card.xml
+          <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+              <solid android:color="#FFFFFF"/>
+              <corners android:radius="14dp"/>
+              <stroke android:width="1dp" android:color="#E0EAE5"/>
+          </shape>
+          EOF
+
+          cat << 'EOF' > app/src/main/res/drawable/bg_result_box.xml
+          <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+              <solid android:color="#F1F6F3"/>
+              <corners android:radius="10dp"/>
+          </shape>
+          EOF
+
+          cat << 'EOF' > app/src/main/res/drawable/bg_input.xml
+          <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+              <solid android:color="#F9FBFA"/>
+              <corners android:radius="8dp"/>
+              <stroke android:width="1dp" android:color="#C5D3CC"/>
+          </shape>
+          EOF
+
+          cat << 'EOF' > app/src/main/res/drawable/bg_btn_primary.xml
+          <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+              <solid android:color="#1E6B52"/>
+              <corners android:radius="10dp"/>
+          </shape>
+          EOF
+
+          cat << 'EOF' > app/src/main/res/drawable/bg_btn_outline.xml
+          <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+              <solid android:color="#00000000"/>
+              <corners android:radius="10dp"/>
+              <stroke android:width="1dp" android:color="#1E6B52"/>
+          </shape>
+          EOF
+                    cat << 'EOF' > app/src/main/res/layout/activity_main.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+              xmlns:ads="http://schemas.android.com/apk/res-auto"
+              android:id="@+id/rootLayout"
+              android:layout_width="match_parent"
+              android:layout_height="match_parent"
+              android:orientation="vertical"
+              android:background="#F3F7F5">
+
+              <ScrollView
+                  android:layout_width="match_parent"
+                  android:layout_height="0dp"
+                  android:layout_weight="1"
+                  android:fillViewport="true">
+
+                  <LinearLayout
+                      android:layout_width="match_parent"
+                      android:layout_height="wrap_content"
+                      android:orientation="vertical"
+                      android:padding="16dp">
+
+                      <LinearLayout
+                          android:layout_width="match_parent"
+                          android:layout_height="wrap_content"
+                          android:orientation="horizontal"
+                          android:gravity="center_vertical"
+                          android:layout_marginBottom="12dp">
+
+                          <TextView
+                              android:id="@+id/tvTopLabel"
+                              android:layout_width="0dp"
+                              android:layout_height="wrap_content"
+                              android:layout_weight="1"
+                              android:text="Land Calculator"
+                              android:textSize="14sp"
+                              android:textStyle="bold"
+                              android:textColor="#37574B"/>
+
+                          <Button
+                              android:id="@+id/btnTheme"
+                              android:layout_width="wrap_content"
+                              android:layout_height="36dp"
+                              android:text="Dark Mode"
+                              android:textAllCaps="false"
+                              android:textSize="12sp"
+                              android:textColor="#1E6B52"
+                              android:background="@drawable/bg_btn_outline"
+                              android:paddingStart="12dp"
+                              android:paddingEnd="12dp"
+                              android:layout_marginEnd="8dp"/>
+
+                          <Spinner
+                              android:id="@+id/spLanguage"
+                              android:layout_width="wrap_content"
+                              android:layout_height="36dp"
+                              android:background="@drawable/bg_input"
+                              android:paddingStart="8dp"
+                              android:paddingEnd="8dp"/>
+                      </LinearLayout>
+
+                      <TextView
+                          android:id="@+id/tvTitle"
+                          android:layout_width="match_parent"
+                          android:layout_height="wrap_content"
+                          android:text="Jomi Calculator"
+                          android:textSize="26sp"
+                          android:textStyle="bold"
+                          android:textColor="#1E6B52"
+                          android:gravity="center"/>
+
+                      <TextView
+                          android:id="@+id/tvSubtitle"
+                          android:layout_width="match_parent"
+                          android:layout_height="wrap_content"
+                          android:text="Accurate conversion of Decimal, Katha, Bigha, Acre &amp; Sq. Ft"
+                          android:textSize="12sp"
+                          android:textColor="#546E63"
+                          android:gravity="center"
+                          android:layout_marginTop="4dp"
+                          android:layout_marginBottom="16dp"/>
+
+                      <LinearLayout
+                          android:id="@+id/cardConverter"
+                          android:layout_width="match_parent"
+                          android:layout_height="wrap_content"
+                          android:orientation="vertical"
+                          android:background="@drawable/bg_card"
+                          android:padding="16dp"
+                          android:layout_marginBottom="16dp">
+
+                          <TextView
+                              android:id="@+id/tvSec1Title"
+                              android:layout_width="match_parent"
+                              android:layout_height="wrap_content"
+                              android:text="1. Unit Converter"
+                              android:textSize="17sp"
+                              android:textStyle="bold"
+                              android:textColor="#1E6B52"
+                              android:layout_marginBottom="12dp"/>
+
+                          <LinearLayout
+                              android:layout_width="match_parent"
+                              android:layout_height="wrap_content"
+                              android:orientation="horizontal"
+                              android:layout_marginBottom="14dp">
+
+                              <LinearLayout
+                                  android:layout_width="0dp"
+                                  android:layout_height="wrap_content"
+                                  android:layout_weight="1"
+                                  android:orientation="vertical"
+                                  android:layout_marginEnd="6dp">
+
+                                  <TextView
+                                      android:id="@+id/tvEnterAmount"
+                                      android:layout_width="wrap_content"
+                                      android:layout_height="wrap_content"
+                                      android:text="Enter Amount"
+                                      android:textSize="12sp"
+                                      android:textColor="#37574B"
+                                      android:layout_marginBottom="4dp"/>
+
+                                  <EditText
+                                      android:id="@+id/etAmount"
+                                      android:layout_width="match_parent"
+                                      android:layout_height="44dp"
+                                      android:background="@drawable/bg_input"
+                                      android:hint="e.g. 5"
+                                      android:inputType="numberDecimal"
+                                      android:paddingStart="10dp"
+                                      android:paddingEnd="10dp"
+                                      android:textColor="#1B2E26"
+                                      android:textSize="15sp"/>
+                              </LinearLayout>
+
+                              <LinearLayout
+                                  android:layout_width="0dp"
+                                  android:layout_height="wrap_content"
+                                  android:layout_weight="1"
+                                  android:orientation="vertical"
+                                  android:layout_marginStart="6dp">
+
+                                  <TextView
+                                      android:id="@+id/tvSelectUnit"
+                                      android:layout_width="wrap_content"
+                                      android:layout_height="wrap_content"
+                                      android:text="Select Unit"
+                                      android:textSize="12sp"
+                                      android:textColor="#37574B"
+                                      android:layout_marginBottom="4dp"/>
+
+                                  <Spinner
+                                      android:id="@+id/spUnit"
+                                      android:layout_width="match_parent"
+                                      android:layout_height="44dp"
+                                      android:background="@drawable/bg_input"
+                                      android:paddingStart="6dp"
+                                      android:paddingEnd="6dp"/>
+                              </LinearLayout>
+                          </LinearLayout>
+
+                          <LinearLayout
+                              android:layout_width="match_parent"
+                              android:layout_height="wrap_content"
+                              android:orientation="horizontal"
+                              android:layout_marginBottom="8dp">
+
+                              <LinearLayout android:id="@+id/boxDecimal" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical" android:gravity="center" android:background="@drawable/bg_result_box" android:padding="10dp" android:layout_marginEnd="4dp">
+                                  <TextView android:id="@+id/lblDecimal" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Decimal" android:textSize="12sp" android:textColor="#546E63"/>
+                                  <TextView android:id="@+id/valDecimal" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="0" android:textSize="16sp" android:textStyle="bold" android:textColor="#1B2E26"/>
+                              </LinearLayout>
+
+                              <LinearLayout android:id="@+id/boxKatha" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical" android:gravity="center" android:background="@drawable/bg_result_box" android:padding="10dp" android:layout_marginStart="4dp">
+                                  <TextView android:id="@+id/lblKatha" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Katha" android:textSize="12sp" android:textColor="#546E63"/>
+                                  <TextView android:id="@+id/valKatha" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="0" android:textSize="16sp" android:textStyle="bold" android:textColor="#1B2E26"/>
+                              </LinearLayout>
+                          </LinearLayout>
+
+                          <LinearLayout
+                              android:layout_width="match_parent"
+                              android:layout_height="wrap_content"
+                              android:orientation="horizontal"
+                              android:layout_marginBottom="8dp">
+
+                              <LinearLayout android:id="@+id/boxBigha" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical" android:gravity="center" android:background="@drawable/bg_result_box" android:padding="10dp" android:layout_marginEnd="4dp">
+                                  <TextView android:id="@+id/lblBigha" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Bigha" android:textSize="12sp" android:textColor="#546E63"/>
+                                  <TextView android:id="@+id/valBigha" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="0" android:textSize="16sp" android:textStyle="bold" android:textColor="#1B2E26"/>
+                              </LinearLayout>
+
+                              <LinearLayout android:id="@+id/boxAcre" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical" android:gravity="center" android:background="@drawable/bg_result_box" android:padding="10dp" android:layout_marginStart="4dp">
+                                  <TextView android:id="@+id/lblAcre" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Acre" android:textSize="12sp" android:textColor="#546E63"/>
+                                  <TextView android:id="@+id/valAcre" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="0" android:textSize="16sp" android:textStyle="bold" android:textColor="#1B2E26"/>
+                              </LinearLayout>
+                          </LinearLayout>
+
+                          <LinearLayout
+                              android:layout_width="match_parent"
+                              android:layout_height="wrap_content"
+                              android:orientation="horizontal"
+                              android:layout_marginBottom="14dp">
+
+                              <LinearLayout android:id="@+id/boxSqFt" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical" android:gravity="center" android:background="@drawable/bg_result_box" android:padding="10dp" android:layout_marginEnd="4dp">
+                                  <TextView android:id="@+id/lblSqFt" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Sq. Ft" android:textSize="12sp" android:textColor="#546E63"/>
+                                  <TextView android:id="@+id/valSqFt" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="0" android:textSize="16sp" android:textStyle="bold" android:textColor="#1B2E26"/>
+                              </LinearLayout>
+
+                              <LinearLayout android:id="@+id/boxSqM" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical" android:gravity="center" android:background="@drawable/bg_result_box" android:padding="10dp" android:layout_marginStart="4dp">
+                                  <TextView android:id="@+id/lblSqM" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Sq. Meter" android:textSize="12sp" android:textColor="#546E63"/>
+                                  <TextView android:id="@+id/valSqM" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="0" android:textSize="16sp" android:textStyle="bold" android:textColor="#1B2E26"/>
+                              </LinearLayout>
+                          </LinearLayout>
+
+                          <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
+                              <Button android:id="@+id/btnCopy" android:layout_width="0dp" android:layout_height="44dp" android:layout_weight="1" android:text="Copy Result" android:textAllCaps="false" android:textColor="#1E6B52" android:background="@drawable/bg_btn_outline" android:layout_marginEnd="6dp"/>
+                              <Button android:id="@+id/btnShare" android:layout_width="0dp" android:layout_height="44dp" android:layout_weight="1" android:text="Share" android:textAllCaps="false" android:textColor="#1E6B52" android:background="@drawable/bg_btn_outline" android:layout_marginStart="6dp"/>
+                          </LinearLayout>
+                      </LinearLayout>
+
+                      <LinearLayout
+                          android:id="@+id/cardMeasure"
+                          android:layout_width="match_parent"
+                          android:layout_height="wrap_content"
+                          android:orientation="vertical"
+                          android:background="@drawable/bg_card"
+                          android:padding="16dp"
+                          android:layout_marginBottom="16dp">
+
+                          <TextView android:id="@+id/tvSec2Title" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="2. Measure by Length &amp; Width" android:textSize="17sp" android:textStyle="bold" android:textColor="#1E6B52" android:layout_marginBottom="12dp"/>
+
+                          <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:layout_marginBottom="12dp">
+                              <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical" android:layout_marginEnd="6dp">
+                                  <TextView android:id="@+id/tvLengthLabel" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Length (ft)" android:textSize="12sp" android:textColor="#37574B" android:layout_marginBottom="4dp"/>
+                                  <EditText android:id="@+id/etLength" android:layout_width="match_parent" android:layout_height="44dp" android:background="@drawable/bg_input" android:hint="e.g. 60" android:inputType="numberDecimal" android:paddingStart="10dp" android:paddingEnd="10dp" android:textColor="#1B2E26" android:textSize="15sp"/>
+                              </LinearLayout>
+
+                              <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical" android:layout_marginStart="6dp">
+                                  <TextView android:id="@+id/tvWidthLabel" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Width (ft)" android:textSize="12sp" android:textColor="#37574B" android:layout_marginBottom="4dp"/>
+                                  <EditText android:id="@+id/etWidth" android:layout_width="match_parent" android:layout_height="44dp" android:background="@drawable/bg_input" android:hint="e.g. 30" android:inputType="numberDecimal" android:paddingStart="10dp" android:paddingEnd="10dp" android:textColor="#1B2E26" android:textSize="15sp"/>
+                              </LinearLayout>
+                          </LinearLayout>
+
+                          <Button android:id="@+id/btnCalculateSave" android:layout_width="match_parent" android:layout_height="48dp" android:text="Calculate &amp; Save" android:textAllCaps="false" android:textSize="15sp" android:textStyle="bold" android:textColor="#FFFFFF" android:background="@drawable/bg_btn_primary"/>
+
+                          <TextView android:id="@+id/tvMeasureResult" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="10dp" android:textColor="#1E6B52" android:textSize="14sp" android:visibility="gone"/>
+                      </LinearLayout>
+                  </LinearLayout>
+              </ScrollView>
+
+              <com.google.android.gms.ads.AdView
+                  android:id="@+id/adView"
+                  android:layout_width="match_parent"
+                  android:layout_height="wrap_content"
+                  ads:adSize="BANNER"
+                  ads:adUnitId="ca-app-pub-2529708277358355/5040162859" />
+          </LinearLayout>
+          EOF
+                    cat << 'EOF' > app/src/main/java/com/shainmd267/jomicalculator/MainActivity.java
+          package com.shainmd267.jomicalculator;
+
+          import android.content.ClipData;
+          import android.content.ClipboardManager;
+          import android.content.Context;
+          import android.content.Intent;
+          import android.content.SharedPreferences;
+          import android.graphics.Color;
+          import android.os.Bundle;
+          import android.text.Editable;
+          import android.text.TextWatcher;
+          import android.view.View;
+          import android.widget.AdapterView;
+          import android.widget.ArrayAdapter;
+          import android.widget.Button;
+          import android.widget.EditText;
+          import android.widget.LinearLayout;
+          import android.widget.Spinner;
+          import android.widget.TextView;
+          import android.widget.Toast;
+
+          import androidx.appcompat.app.AppCompatActivity;
+          import androidx.core.graphics.Insets;
+          import androidx.core.view.ViewCompat;
+          import androidx.core.view.WindowInsetsCompat;
+
+          import com.google.android.gms.ads.AdRequest;
+          import com.google.android.gms.ads.AdView;
+          import com.google.android.gms.ads.MobileAds;
+
+          import java.util.Locale;
+
+          public class MainActivity extends AppCompatActivity {
+
+              private LinearLayout rootLayout, cardConverter, cardMeasure;
+              private LinearLayout boxDecimal, boxKatha, boxBigha, boxAcre, boxSqFt, boxSqM;
+              private TextView tvTopLabel, tvTitle, tvSubtitle, tvSec1Title, tvEnterAmount, tvSelectUnit;
+              private TextView lblDecimal, lblKatha, lblBigha, lblAcre, lblSqFt, lblSqM;
+              private TextView valDecimal, valKatha, valBigha, valAcre, valSqFt, valSqM;
+              private TextView tvSec2Title, tvLengthLabel, tvWidthLabel, tvMeasureResult;
+              private EditText etAmount, etLength, etWidth;
+              private Spinner spLanguage, spUnit;
+              private Button btnTheme, btnCopy, btnShare, btnCalculateSave;
+              private AdView adView;
+
+              private boolean isDark = false;
+              private boolean isBangla = false;
+              private SharedPreferences prefs;
+
+              private static final double SQFT_PER_DECIMAL = 435.6;
+              private static final double SQFT_PER_KATHA = 720.0;
+              private static final double SQFT_PER_BIGHA = 14400.0;
+              private static final double SQFT_PER_ACRE = 43560.0;
+              private static final double SQFT_PER_SQM = 10.7639104;
+
+              @Override
+              protected void onCreate(Bundle savedInstanceState) {
+                  super.onCreate(savedInstanceState);
+                  setContentView(R.layout.activity_main);
+
+                  prefs = getSharedPreferences("jomi_prefs", MODE_PRIVATE);
+                  isDark = prefs.getBoolean("dark_mode", false);
+                  String defaultLang = Locale.getDefault().getLanguage();
+                  isBangla = prefs.getBoolean("is_bangla", defaultLang.equals("bn"));
+
+                  View root = findViewById(R.id.rootLayout);
+                  ViewCompat.setOnApplyWindowInsetsListener(root, (v, insets) -> {
+                      Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
+                      v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
+                      return insets;
+                  });
+
+                  initViews();
+                  setupSpinners();
+                  setupListeners();
+                  applyLanguage();
+                  applyTheme();
+
+                  MobileAds.initialize(this, initializationStatus -> {});
+                  adView.loadAd(new AdRequest.Builder().build());
+
+                  String savedLast = prefs.getString("last_measure", "");
+                  if (!savedLast.isEmpty()) {
+                      tvMeasureResult.setText(savedLast);
+                      tvMeasureResult.setVisibility(View.VISIBLE);
+                  }
+              }
+
+              private void initViews() {
+                  rootLayout = findViewById(R.id.rootLayout);
+                  cardConverter = findViewById(R.id.cardConverter);
+                  cardMeasure = findViewById(R.id.cardMeasure);
+                  boxDecimal = findViewById(R.id.boxDecimal);
+                  boxKatha = findViewById(R.id.boxKatha);
+                  boxBigha = findViewById(R.id.boxBigha);
+                  boxAcre = findViewById(R.id.boxAcre);
+                  boxSqFt = findViewById(R.id.boxSqFt);
+                  boxSqM = findViewById(R.id.boxSqM);
+                  tvTopLabel = findViewById(R.id.tvTopLabel);
+                  tvTitle = findViewById(R.id.tvTitle);
+                  tvSubtitle = findViewById(R.id.tvSubtitle);
+                  tvSec1Title = findViewById(R.id.tvSec1Title);
+                  tvEnterAmount = findViewById(R.id.tvEnterAmount);
+                  tvSelectUnit = findViewById(R.id.tvSelectUnit);
+                  lblDecimal = findViewById(R.id.lblDecimal);
+                  lblKatha = findViewById(R.id.lblKatha);
+                  lblBigha = findViewById(R.id.lblBigha);
+                  lblAcre = findViewById(R.id.lblAcre);
+                  lblSqFt = findViewById(R.id.lblSqFt);
+                  lblSqM = findViewById(R.id.lblSqM);
+                  valDecimal = findViewById(R.id.valDecimal);
+                  valKatha = findViewById(R.id.valKatha);
+                  valBigha = findViewById(R.id.valBigha);
+                  valAcre = findViewById(R.id.valAcre);
+                  valSqFt = findViewById(R.id.valSqFt);
+                  valSqM = findViewById(R.id.valSqM);
+                  tvSec2Title = findViewById(R.id.tvSec2Title);
+                  tvLengthLabel = findViewById(R.id.tvLengthLabel);
+                  tvWidthLabel = findViewById(R.id.tvWidthLabel);
+                  tvMeasureResult = findViewById(R.id.tvMeasureResult);
+                  etAmount = findViewById(R.id.etAmount);
+                  etLength = findViewById(R.id.etLength);
+                  etWidth = findViewById(R.id.etWidth);
+                  spLanguage = findViewById(R.id.spLanguage);
+                  spUnit = findViewById(R.id.spUnit);
+                  btnTheme = findViewById(R.id.btnTheme);
+                  btnCopy = findViewById(R.id.btnCopy);
+                  btnShare = findViewById(R.id.btnShare);
+                  btnCalculateSave = findViewById(R.id.btnCalculateSave);
+                  adView = findViewById(R.id.adView);
+              }
+
+              private void setupSpinners() {
+                  String[] langs = {"English", "বাংলা"};
+                  spLanguage.setAdapter(new ArrayAdapter<>(this, android.R.layout.simple_spinner_dropdown_item, langs));
+                  spLanguage.setSelection(isBangla ? 1 : 0);
+                  updateUnitSpinner();
+              }
+
+              private void updateUnitSpinner() {
+                  int currentPos = Math.max(spUnit.getSelectedItemPosition(), 0);
+                  String[] unitsEn = {"Decimal / Shota", "Katha", "Bigha", "Acre", "Sq. Ft", "Sq. Meter"};
+                  String[] unitsBn = {"শতাংশ / ডিসিমেল", "কাঠা", "বিঘা", "একর", "বর্গফুট", "বর্গমিটার"};
+                  spUnit.setAdapter(new ArrayAdapter<>(this, android.R.layout.simple_spinner_dropdown_item, isBangla ? unitsBn : unitsEn));
+                  spUnit.setSelection(currentPos);
+              }
+
+              private void setupListeners() {
+                  btnTheme.setOnClickListener(v -> {
+                      isDark = !isDark;
+                      prefs.edit().putBoolean("dark_mode", isDark).apply();
+                      applyTheme();
+                  });
+                  spLanguage.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+                      @Override public void onItemSelected(AdapterView<?> parent, View view, int pos, long id) {
+                          boolean newBn = (pos == 1);
+                          if (newBn != isBangla) {
+                              isBangla = newBn;
+                              prefs.edit().putBoolean("is_bangla", isBangla).apply();
+                              updateUnitSpinner();
+                              applyLanguage();
+                          }
+                      }
+                      @Override public void onNothingSelected(AdapterView<?> parent) {}
+                  });
+                  spUnit.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+                      @Override public void onItemSelected(AdapterView<?> parent, View view, int pos, long id) { calculateUnits(); }
+                      @Override public void onNothingSelected(AdapterView<?> parent) {}
+                  });
+                  etAmount.addTextChangedListener(new TextWatcher() {
+                      @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+                      @Override public void onTextChanged(CharSequence s, int start, int before, int count) { calculateUnits(); }
+                      @Override public void afterTextChanged(Editable s) {}
+                  });
+                  btnCopy.setOnClickListener(v -> {
+                      ClipboardManager cm = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
+                      cm.setPrimaryClip(ClipData.newPlainText("Jomi Result", buildResultText()));
+                      Toast.makeText(this, isBangla ? "ফলাফল কপি হয়েছে!" : "Result copied!", Toast.LENGTH_SHORT).show();
+                  });
+                  btnShare.setOnClickListener(v -> {
+                      Intent intent = new Intent(Intent.ACTION_SEND);
+                      intent.setType("text/plain");
+                      intent.putExtra(Intent.EXTRA_TEXT, buildResultText());
+                      startActivity(Intent.createChooser(intent, isBangla ? "শেয়ার করুন" : "Share Result"));
+                  });
+                  btnCalculateSave.setOnClickListener(v -> {
+                      try {
+                          double sqft = Double.parseDouble(etLength.getText().toString().trim()) * Double.parseDouble(etWidth.getText().toString().trim());
+                          String msg = isBangla
+                                  ? String.format(Locale.US, "মোট: %.2f বর্গফুট | %.2f শতাংশ | %.2f কাঠা", sqft, sqft / SQFT_PER_DECIMAL, sqft / SQFT_PER_KATHA)
+                                  : String.format(Locale.US, "Total: %.2f Sq. Ft | %.2f Decimal | %.2f Katha", sqft, sqft / SQFT_PER_DECIMAL, sqft / SQFT_PER_KATHA);
+                          tvMeasureResult.setText(msg);
+                          tvMeasureResult.setVisibility(View.VISIBLE);
+                          prefs.edit().putString("last_measure", msg).apply();
+                          spUnit.setSelection(4);
+                          etAmount.setText(String.format(Locale.US, "%.2f", sqft));
+                          Toast.makeText(this, isBangla ? "হিসাব ও সেভ সম্পন্ন!" : "Calculated & Saved!", Toast.LENGTH_SHORT).show();
+                      } catch (Exception e) {
+                          Toast.makeText(this, isBangla ? "সঠিক দৈর্ঘ্য ও প্রস্থ দিন" : "Enter valid length & width", Toast.LENGTH_SHORT).show();
+                      }
+                  });
+              }
+
+              private void calculateUnits() {
+                  String raw = etAmount.getText().toString().trim();
+                  if (raw.isEmpty()) {
+                      valDecimal.setText("0"); valKatha.setText("0"); valBigha.setText("0");
+                      valAcre.setText("0"); valSqFt.setText("0"); valSqM.setText("0");
+                      return;
+                  }
+                  try {
+                      double input = Double.parseDouble(raw);
+                      double sqft = input;
+                      switch (spUnit.getSelectedItemPosition()) {
+                          case 0: sqft = input * SQFT_PER_DECIMAL; break;
+                          case 1: sqft = input * SQFT_PER_KATHA; break;
+                          case 2: sqft = input * SQFT_PER_BIGHA; break;
+                          case 3: sqft = input * SQFT_PER_ACRE; break;
+                          case 5: sqft = input * SQFT_PER_SQM; break;
+                      }
+                      valDecimal.setText(format(sqft / SQFT_PER_DECIMAL));
+                      valKatha.setText(format(sqft / SQFT_PER_KATHA));
+                      valBigha.setText(format(sqft / SQFT_PER_BIGHA));
+                      valAcre.setText(format(sqft / SQFT_PER_ACRE));
+                      valSqFt.setText(format(sqft));
+                      valSqM.setText(format(sqft / SQFT_PER_SQM));
+                  } catch (Exception ignored) {}
+              }
+
+              private String format(double v) {
+                  if (v == (long) v) return String.format(Locale.US, "%d", (long) v);
+                  return String.format(Locale.US, "%.4f", v).replaceAll("0+$", "").replaceAll("\\.$", "");
+              }
+
+              private String buildResultText() {
+                  return (isBangla ? "জমি ক্যালকুলেটর ফলাফল:\n" : "Jomi Calculator Result:\n")
+                          + lblDecimal.getText() + ": " + valDecimal.getText() + "\n"
+                          + lblKatha.getText() + ": " + valKatha.getText() + "\n"
+                          + lblBigha.getText() + ": " + valBigha.getText() + "\n"
+                          + lblAcre.getText() + ": " + valAcre.getText() + "\n"
+                          + lblSqFt.getText() + ": " + valSqFt.getText() + "\n"
+                          + lblSqM.getText() + ": " + valSqM.getText();
+              }
+
+              private void applyLanguage() {
+                  if (isBangla) {
+                      tvTopLabel.setText("ল্যান্ড ক্যালকুলেটর"); tvTitle.setText("জমি ক্যালকুলেটর");
+                      tvSubtitle.setText("শতাংশ, কাঠা, বিঘা, একর ও বর্গফুটের নির্ভুল হিসাব");
+                      tvSec1Title.setText("১. একক রূপান্তরকারী"); tvEnterAmount.setText("পরিমাণ লিখুন"); tvSelectUnit.setText("একক নির্বাচন করুন");
+                      lblDecimal.setText("শতাংশ"); lblKatha.setText("কাঠা"); lblBigha.setText("বিঘা");
+                      lblAcre.setText("একর"); lblSqFt.setText("বর্গফুট"); lblSqM.setText("বর্গমিটার");
+                      btnCopy.setText("ফলাফল কপি"); btnShare.setText("শেয়ার");
+                      tvSec2Title.setText("২. দৈর্ঘ্য ও প্রস্থ দিয়ে মাপুন"); tvLengthLabel.setText("দৈর্ঘ্য (ফুট)"); tvWidthLabel.setText("প্রস্থ (ফুট)");
+                      btnCalculateSave.setText("হিসাব করুন ও সেভ করুন");
+                      btnTheme.setText(isDark ? "লাইট মোড" : "ডার্ক মোড");
+                  } else {
+                      tvTopLabel.setText("Land Calculator"); tvTitle.setText("Jomi Calculator");
+                      tvSubtitle.setText("Accurate conversion of Decimal, Katha, Bigha, Acre & Sq. Ft");
+                      tvSec1Title.setText("1. Unit Converter"); tvEnterAmount.setText("Enter Amount"); tvSelectUnit.setText("Select Unit");
+                      lblDecimal.setText("Decimal"); lblKatha.setText("Katha"); lblBigha.setText("Bigha");
+                      lblAcre.setText("Acre"); lblSqFt.setText("Sq. Ft"); lblSqM.setText("Sq. Meter");
+                      btnCopy.setText("Copy Result"); btnShare.setText("Share");
+                      tvSec2Title.setText("2. Measure by Length & Width"); tvLengthLabel.setText("Length (ft)"); tvWidthLabel.setText("Width (ft)");
+                      btnCalculateSave.setText("Calculate & Save");
+                      btnTheme.setText(isDark ? "Light Mode" : "Dark Mode");
+                  }
+              }
+
+              private void applyTheme() {
+                  int bg = isDark ? Color.parseColor("#0F1C17") : Color.parseColor("#F3F7F5");
+                  int cardBg = isDark ? Color.parseColor("#182B24") : Color.parseColor("#FFFFFF");
+                  int boxBg = isDark ? Color.parseColor("#213A30") : Color.parseColor("#F1F6F3");
+                  int textMain = isDark ? Color.parseColor("#E6F2EC") : Color.parseColor("#1B2E26");
+                  int textSub = isDark ? Color.parseColor("#A3C2B4") : Color.parseColor("#546E63");
+                  rootLayout.setBackgroundColor(bg); cardConverter.setBackgroundColor(cardBg); cardMeasure.setBackgroundColor(cardBg);
+                  boxDecimal.setBackgroundColor(boxBg); boxKatha.setBackgroundColor(boxBg); boxBigha.setBackgroundColor(boxBg);
+                  boxAcre.setBackgroundColor(boxBg); boxSqFt.setBackgroundColor(boxBg); boxSqM.setBackgroundColor(boxBg);
+                  valDecimal.setTextColor(textMain); valKatha.setTextColor(textMain); valBigha.setTextColor(textMain);
+                  valAcre.setTextColor(textMain); valSqFt.setTextColor(textMain); valSqM.setTextColor(textMain);
+                  lblDecimal.setTextColor(textSub); lblKatha.setTextColor(textSub); lblBigha.setTextColor(textSub);
+                  lblAcre.setTextColor(textSub); lblSqFt.setTextColor(textSub); lblSqM.setTextColor(textSub);
+                  tvTopLabel.setTextColor(textSub); tvSubtitle.setTextColor(textSub);
+                  tvEnterAmount.setTextColor(textSub); tvSelectUnit.setTextColor(textSub);
+                  tvLengthLabel.setTextColor(textSub); tvWidthLabel.setTextColor(textSub);
+                  btnTheme.setText(isBangla ? (isDark ? "লাইট মোড" : "ডার্ক মোড") : (isDark ? "Light Mode" : "Dark Mode"));
+              }
+          }
+          EOF
+
+      - name: Decode Release Keystore (if secret exists)
+        env:
+          KEYSTORE_B64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$KEYSTORE_B64" ]; then
+            echo "$KEYSTORE_B64" | base64 --decode > release.keystore
+          fi
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v3
+        with:
+          gradle-version: '8.5'
+
+      - name: Build Signed Release APK & AAB
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          gradle assembleRelease bundleRelease
+
+      - name: Upload Release APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-release-apk
+          path: app/build/outputs/apk/release/*.apk
+
+      - name: Upload Release AAB
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-release-aab
+          path: app/build/outputs/bundle/release/*.aab
+          
