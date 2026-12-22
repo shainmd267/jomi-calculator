@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
   <title>জমির পরিমাপ ও কাঠা-বিঘা ক্যালকুলেটর | Jomi Mapar Calculator</title>
   <link rel="manifest" href="manifest.json">
-  <link rel="icon" type="image/png" sizes="192x192" href="https://shainmd267.github.io/jomi-calculator/20261220_215359.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="https://shainmd267.github.io/jomi-calculator/Icon.png">
   <meta name="description" content="অনলাইনে সহজেই জমির পরিমাপ করুন। বাংলা জমি মাপার ক্যালকুলেটর (Jomi Calculator) দিয়ে শতাংশ, কাঠা, বিঘা, একর, বর্গফুট ও বর্গমিটারের নির্ভুল হিসাব করুন। ১ কাঠা = ৭২০ বর্গফুট, ১ বিঘা = ২০ কাঠা বা ৩৩ শতাংশ।">
   <meta name="keywords" content="জমির পরিমাপ, জমি মাপার ক্যালকুলেটর, শতাংশ থেকে কাঠা, বিঘা কাঠা হিসাব, jomi mapar calculator, land measurement bangladesh">
   <meta name="author" content="shainmd267">
@@ -426,8 +426,57 @@
     const toSqft = { shotangsho: 435.6, katha: 720, bigha: 14400, acre: 43560, sqft: 1, sqm: 10.7639 };
     function fmt(n) { return Number(n).toLocaleString('en-US', {maximumFractionDigits: 3}); }
 
+    // ফোনের ভাষা অটো-ডিটেক্ট (অফলাইনেও কাজ করবে)
+    function getAutoLang() {
+      const saved = localStorage.getItem('jomi_lang');
+      if (saved && translations[saved]) return saved;
+      const deviceLang = (navigator.language || navigator.userLanguage || 'en').toLowerCase();
+      if (deviceLang.startsWith('bn')) return 'bn';
+      if (deviceLang.startsWith('hi')) return 'hi';
+      if (deviceLang.startsWith('ar')) return 'ar';
+      return 'en';
+    }
+
     function getCurrentLang() {
-      return localStorage.getItem('jomi_lang') || 'bn';
+      return getAutoLang();
+    }
+
+    function applyLanguage(lang) {
+      const t = translations[lang] || translations.en;
+      document.documentElement.lang = lang;
+      document.documentElement.dir = (lang === 'ar') ? 'rtl' : 'ltr';
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (t[key]) el.textContent = t[key];
+      });
+      document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+        const key = el.getAttribute('data-i18n-placeholder');
+        if (t[key]) el.placeholder = t[key];
+      });
+      document.querySelectorAll('[data-i18n-html]').forEach(el => {
+        const key = el.getAttribute('data-i18n-html');
+        if (t[key]) el.innerHTML = t[key];
+      });
+      const themeBtn = document.getElementById('themeBtn');
+      if (themeBtn) {
+        themeBtn.textContent = document.body.classList.contains('dark') ? t.lightMode : t.darkMode;
+      }
+      const langSelect = document.getElementById('langSelect');
+      if (langSelect) langSelect.value = lang;
+      renderHistory();
+    }
+
+    function changeLanguage(lang) {
+      localStorage.setItem('jomi_lang', lang);
+      applyLanguage(lang);
+    }
+
+    function toggleTheme() {
+      document.body.classList.toggle('dark');
+      const isDark = document.body.classList.contains('dark');
+      localStorage.setItem('jomi_theme', isDark ? 'dark' : 'light');
+      const t = translations[getCurrentLang()] || translations.en;
+      document.getElementById('themeBtn').textContent = isDark ? t.lightMode : t.darkMode;
     }
 
     function convert() {
@@ -443,7 +492,7 @@
     }
 
     function calcArea() {
-      const t = translations[getCurrentLang()] || translations.bn;
+      const t = translations[getCurrentLang()] || translations.en;
       const l = parseFloat(document.getElementById('len').value) || 0;
       const w = parseFloat(document.getElementById('wid').value) || 0;
       if (l <= 0 || w <= 0) {
@@ -462,7 +511,7 @@
     }
 
     function getSummaryText() {
-      const t = translations[getCurrentLang()] || translations.bn;
+      const t = translations[getCurrentLang()] || translations.en;
       return `${t.title}:\n${t.decimal}: ${document.getElementById('r-shot').textContent}\n${t.katha}: ${document.getElementById('r-katha').textContent}\n${t.bigha}: ${document.getElementById('r-bigha').textContent}\n${t.acre}: ${document.getElementById('r-acre').textContent}\n${t.sqft}: ${document.getElementById('r-sqft').textContent}\n${t.sqm}: ${document.getElementById('r-sqm').textContent}`;
     }
 
@@ -474,7 +523,7 @@
     }
 
     function copyText() {
-      const t = translations[getCurrentLang()] || translations.bn;
+      const t = translations[getCurrentLang()] || translations.en;
       const text = getSummaryText();
       if (navigator.clipboard) {
         navigator.clipboard.writeText(text).then(() => showToast(t.toastCopy));
@@ -484,7 +533,7 @@
     }
 
     function shareText() {
-      const t = translations[getCurrentLang()] || translations.bn;
+      const t = translations[getCurrentLang()] || translations.en;
       const text = getSummaryText();
       if (navigator.share) {
         navigator.share({ title: t.title, text: text });
@@ -492,110 +541,38 @@
         copyText();
       }
     }
+
     function saveHistory(entry) {
       let list = JSON.parse(localStorage.getItem('jomi_history') || '[]');
-      const locale = getCurrentLang() === 'bn' ? 'bn-BD' : getCurrentLang() === 'hi' ? 'hi-IN' : getCurrentLang() === 'ar' ? 'ar-SA' : 'en-US';
-      list.unshift({ text: entry, time: new Date().toLocaleDateString(locale) });
-      if (list.length > 10) list.pop();
+      list.unshift(entry);
+      if (list.length > 10) list = list.slice(0, 10);
       localStorage.setItem('jomi_history', JSON.stringify(list));
       renderHistory();
     }
 
     function renderHistory() {
-      const container = document.getElementById('historyList');
+      const t = translations[getCurrentLang()] || translations.en;
+      const el = document.getElementById('historyList');
       const list = JSON.parse(localStorage.getItem('jomi_history') || '[]');
-      const t = translations[getCurrentLang()] || translations.bn;
-      if (list.length === 0) {
-        container.textContent = t.noHistory;
+      if (!list.length) {
+        el.innerHTML = t.noHistory;
         return;
       }
-      container.innerHTML = list.map(item =>
-        `<div class="history-item"><span>${item.text}</span><small style="color:var(--muted)">${item.time}</small></div>`
-      ).join('');
+      el.innerHTML = list.map(item => `<div class="history-item"><span>${item}</span></div>`).join('');
     }
 
     function clearHistory() {
-      const t = translations[getCurrentLang()] || translations.bn;
+      const t = translations[getCurrentLang()] || translations.en;
       localStorage.removeItem('jomi_history');
       renderHistory();
       showToast(t.toastClear);
     }
 
-    function updateThemeBtnText() {
-      const isDark = document.body.classList.contains('dark');
-      const t = translations[getCurrentLang()] || translations.bn;
-      document.getElementById('themeBtn').textContent = isDark ? t.lightMode : t.darkMode;
-    }
-
-    function toggleTheme() {
-      document.body.classList.toggle('dark');
-      const isDark = document.body.classList.contains('dark');
-      localStorage.setItem('jomi_theme', isDark ? 'dark' : 'light');
-      updateThemeBtnText();
-    }
-
-    function changeLanguage(lang) {
-      if (!translations[lang]) lang = 'bn';
-      localStorage.setItem('jomi_lang', lang);
-      document.documentElement.lang = lang;
-      document.documentElement.dir = (lang === 'ar') ? 'rtl' : 'ltr';
-
-      document.querySelectorAll('[data-i18n]').forEach(el => {
-        const key = el.getAttribute('data-i18n');
-        if (translations[lang][key]) {
-          el.textContent = translations[lang][key];
-        }
-      });
-
-      document.querySelectorAll('[data-i18n-html]').forEach(el => {
-        const key = el.getAttribute('data-i18n-html');
-        if (translations[lang][key]) {
-          el.innerHTML = translations[lang][key];
-        }
-      });
-
-      document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
-        const key = el.getAttribute('data-i18n-placeholder');
-        if (translations[lang][key]) {
-          el.placeholder = translations[lang][key];
-        }
-      });
-
-      const select = document.getElementById('langSelect');
-      if (select) select.value = lang;
-
-      updateThemeBtnText();
-      renderHistory();
-    }
-
+    // পেজ লোড হওয়ার সাথে সাথে থিম ও অটো-ল্যাঙ্গুয়েজ সেট করা
     if (localStorage.getItem('jomi_theme') === 'dark') {
       document.body.classList.add('dark');
     }
-    changeLanguage(getCurrentLang());
-  </script>
-
-  <script>
-    if (
-      window.matchMedia('(display-mode: standalone)').matches ||
-      window.matchMedia('(display-mode: fullscreen)').matches ||
-      window.navigator.standalone === true ||
-      document.referrer.includes('android-app://')
-    ) {
-      document.querySelectorAll('a, button').forEach(function(el) {
-        if (el.textContent && el.textContent.includes('Android APK')) {
-          el.style.display = 'none';
-        }
-      });
-    }
-  </script>
-
-  <script>
-    if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js');
-      });
-    }
+    applyLanguage(getAutoLang());
   </script>
 </body>
 </html>
-
