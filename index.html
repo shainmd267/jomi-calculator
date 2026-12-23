@@ -6,9 +6,18 @@
   <title>জমির পরিমাপ ও কাঠা-বিঘা ক্যালকুলেটর | Jomi Mapar Calculator</title>
   <link rel="manifest" href="manifest.json">
   <link rel="icon" type="image/png" sizes="192x192" href="https://shainmd267.github.io/jomi-calculator/icon.png">
+  <link rel="canonical" href="https://shainmd267.github.io/jomi-calculator/">
   <meta name="description" content="অনলাইনে সহজেই জমির পরিমাপ করুন। বাংলা জমি মাপার ক্যালকুলেটর (Jomi Calculator) দিয়ে শতাংশ, কাঠা, বিঘা, একর, বর্গফুট ও বর্গমিটারের নির্ভুল হিসাব করুন। ১ কাঠা = ৭২০ বর্গফুট, ১ বিঘা = ২০ কাঠা বা ৩৩ শতাংশ।">
   <meta name="keywords" content="জমির পরিমাপ, জমি মাপার ক্যালকুলেটর, শতাংশ থেকে কাঠা, বিঘা কাঠা হিসাব, jomi mapar calculator, land measurement bangladesh">
   <meta name="author" content="shainmd267">
+  
+  <!-- Open Graph / Social Media SEO -->
+  <meta property="og:title" content="জমির পরিমাপ ও কাঠা-বিঘা ক্যালকুলেটর | Jomi Mapar Calculator">
+  <meta property="og:description" content="অনলাইনে সহজেই জমির পরিমাপ করুন। শতাংশ, কাঠা, বিঘা, একর ও বর্গফুটের নির্ভুল হিসাব।">
+  <meta property="og:image" content="https://shainmd267.github.io/jomi-calculator/icon.png">
+  <meta property="og:url" content="https://shainmd267.github.io/jomi-calculator/">
+  <meta property="og:type" content="website">
+
   <style>
     :root {
       --bg: #f4f7f2;
@@ -133,6 +142,20 @@
     .clear-btn { width: auto; padding: 5px 10px; background: #d64545; font-size: 12px; border-radius: 6px; }
     .history-item { display: flex; justify-content: space-between; align-items: center; font-size: 13px; padding: 8px 0; border-bottom: 1px solid var(--border); }
     .history-item:last-child { border-bottom: none; }
+    .game-link {
+      text-align: center;
+      margin: 18px 0 10px;
+      font-size: 14px;
+    }
+    .game-link a {
+      color: var(--primary);
+      font-weight: 700;
+      text-decoration: none;
+      padding: 8px 14px;
+      border: 1px solid var(--primary);
+      border-radius: 8px;
+      display: inline-block;
+    }
     .toast {
       position: fixed;
       bottom: 20px;
@@ -267,6 +290,11 @@
         • ১ একর = ১০০ শতাংশ = ৪৩,৫৬০ বর্গফুট
       </div>
     </section>
+
+    <!-- 2048 গেম লিংক -->
+    <div class="game-link">
+      <a href="https://shainmd267.github.io/2048-apk/">🎮 আমাদের 2048 গেমটি খেলুন</a>
+    </div>
   </main>
 
   <div class="toast" id="toast">কপি হয়েছে!</div>
@@ -426,7 +454,13 @@
     const toSqft = { shotangsho: 435.6, katha: 720, bigha: 14400, acre: 43560, sqft: 1, sqm: 10.7639 };
     function fmt(n) { return Number(n).toLocaleString('en-US', {maximumFractionDigits: 3}); }
 
-    // ফোনের ভাষা অটো-ডিটেক্ট (অফলাইনেও কাজ করবে)
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.style.display = 'block';
+      setTimeout(() => { el.style.display = 'none'; }, 2000);
+    }
+
     function getAutoLang() {
       const saved = localStorage.getItem('jomi_lang');
       if (saved && translations[saved]) return saved;
@@ -437,9 +471,7 @@
       return 'en';
     }
 
-    function getCurrentLang() {
-      return getAutoLang();
-    }
+    function getCurrentLang() { return getAutoLang(); }
 
     function applyLanguage(lang) {
       const t = translations[lang] || translations.en;
@@ -500,65 +532,32 @@
         return;
       }
       const sqft = l * w;
-      const shot = fmt(sqft / 435.6);
-      const katha = fmt(sqft / 720);
+      const shot = sqft / 435.6;
+      const katha = sqft / 720;
+      const bigha = sqft / 14400;
+
       document.getElementById('a-sqft').textContent = fmt(sqft);
-      document.getElementById('a-shot').textContent = shot;
-      document.getElementById('a-katha').textContent = katha;
-      document.getElementById('a-bigha').textContent = fmt(sqft / 14400);
+      document.getElementById('a-shot').textContent = fmt(shot);
+      document.getElementById('a-katha').textContent = fmt(katha);
+      document.getElementById('a-bigha').textContent = fmt(bigha);
       document.getElementById('area-res').style.display = 'grid';
-      saveHistory(`${l}×${w} ft = ${shot} ${t.decimal} (${katha} ${t.katha})`);
-    }
 
-    function getSummaryText() {
-      const t = translations[getCurrentLang()] || translations.en;
-      return `${t.title}:\n${t.decimal}: ${document.getElementById('r-shot').textContent}\n${t.katha}: ${document.getElementById('r-katha').textContent}\n${t.bigha}: ${document.getElementById('r-bigha').textContent}\n${t.acre}: ${document.getElementById('r-acre').textContent}\n${t.sqft}: ${document.getElementById('r-sqft').textContent}\n${t.sqm}: ${document.getElementById('r-sqm').textContent}`;
-    }
-
-    function showToast(msg) {
-      const toast = document.getElementById('toast');
-      toast.textContent = msg;
-      toast.style.display = 'block';
-      setTimeout(() => toast.style.display = 'none', 1800);
-    }
-
-    function copyText() {
-      const t = translations[getCurrentLang()] || translations.en;
-      const text = getSummaryText();
-      if (navigator.clipboard) {
-        navigator.clipboard.writeText(text).then(() => showToast(t.toastCopy));
-      } else {
-        showToast(t.toastCopyFail);
-      }
-    }
-
-    function shareText() {
-      const t = translations[getCurrentLang()] || translations.en;
-      const text = getSummaryText();
-      if (navigator.share) {
-        navigator.share({ title: t.title, text: text });
-      } else {
-        copyText();
-      }
-    }
-
-    function saveHistory(entry) {
-      let list = JSON.parse(localStorage.getItem('jomi_history') || '[]');
-      list.unshift(entry);
-      if (list.length > 10) list = list.slice(0, 10);
-      localStorage.setItem('jomi_history', JSON.stringify(list));
+      const hist = JSON.parse(localStorage.getItem('jomi_history') || '[]');
+      hist.unshift({ text: `${l} × ${w} ft = ${fmt(sqft)} sq.ft (${fmt(shot)} shot / ${fmt(katha)} katha)` });
+      if (hist.length > 10) hist.pop();
+      localStorage.setItem('jomi_history', JSON.stringify(hist));
       renderHistory();
     }
 
     function renderHistory() {
       const t = translations[getCurrentLang()] || translations.en;
-      const el = document.getElementById('historyList');
-      const list = JSON.parse(localStorage.getItem('jomi_history') || '[]');
-      if (!list.length) {
-        el.innerHTML = t.noHistory;
+      const list = document.getElementById('historyList');
+      const hist = JSON.parse(localStorage.getItem('jomi_history') || '[]');
+      if (!hist.length) {
+        list.innerHTML = t.noHistory;
         return;
       }
-      el.innerHTML = list.map(item => `<div class="history-item"><span>${item}</span></div>`).join('');
+      list.innerHTML = hist.map(item => `<div class="history-item"><span>${item.text}</span></div>`).join('');
     }
 
     function clearHistory() {
@@ -568,7 +567,29 @@
       showToast(t.toastClear);
     }
 
-    // পেজ লোড হওয়ার সাথে সাথে থিম ও অটো-ল্যাঙ্গুয়েজ সেট করা
+    function getResultSummary() {
+      return `Jomi Calculator:\nDecimal: ${document.getElementById('r-shot').textContent}\nKatha: ${document.getElementById('r-katha').textContent}\nBigha: ${document.getElementById('r-bigha').textContent}\nAcre: ${document.getElementById('r-acre').textContent}\nSq.Ft: ${document.getElementById('r-sqft').textContent}\nSq.M: ${document.getElementById('r-sqm').textContent}`;
+    }
+
+    function copyText() {
+      const t = translations[getCurrentLang()] || translations.en;
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(getResultSummary()).then(() => showToast(t.toastCopy)).catch(() => showToast(t.toastCopyFail));
+      } else {
+        showToast(t.toastCopyFail);
+      }
+    }
+
+    function shareText() {
+      const text = getResultSummary();
+      if (navigator.share) {
+        navigator.share({ title: 'Jomi Calculator', text, url: 'https://shainmd267.github.io/jomi-calculator/' }).catch(() => {});
+      } else {
+        copyText();
+      }
+    }
+
+    // Initialize theme & language on load
     if (localStorage.getItem('jomi_theme') === 'dark') {
       document.body.classList.add('dark');
     }
